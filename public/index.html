@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus HR</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- Login Screen -->
+    <div class="login-overlay" id="loginScreen">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="fa-solid fa-layer-group" style="font-size: 2.5rem; color: var(--primary);"></i>
+                <h2>Nexus HR</h2>
+                <p>Welcome back! Please sign in.</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" required placeholder="Enter admin">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required placeholder="Enter admin">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Sign In</button>
+                <div id="loginError" class="error-msg hidden"
+                    style="color: var(--danger); font-size: 0.875rem; text-align: center; margin-top: 1rem;">Invalid
+                    username or password. Try admin/admin.</div>
+            </form>
+        </div>
+    </div>
+
+    <div class="app-container hidden" id="appContainer">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>Nexus HR</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-target="dashboard"><i class="fa-solid fa-house"></i>
+                    Dashboard</a>
+                <a href="#" class="nav-item" data-target="employees"><i class="fa-solid fa-users"></i> Employees</a>
+                <a href="#" class="nav-item" data-target="attendance"><i class="fa-solid fa-calendar-check"></i>
+                    Attendance</a>
+                <a href="#" class="nav-item" data-target="reports"><i class="fa-solid fa-chart-pie"></i> Reports</a>
+            </nav>
+            <div class="user-profile">
+                <div class="avatar">Admin</div>
+                <div class="user-info">
+                    <h4>System Admin</h4>
+                    <p>admin@nexus.hr</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="search-bar">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search employees...">
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+                    <button class="btn btn-primary" id="addEmployeeBtn">
+                        <i class="fa-solid fa-plus"></i> Add Employee
+                    </button>
+                    <button class="btn btn-outline" id="logoutBtn"
+                        style="color: var(--danger); border-color: var(--danger);">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Stats -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon bg-blue"><i class="fa-solid fa-users"></i></div>
+                    <div class="stat-details">
+                        <p>Total Employees</p>
+                        <h3 id="totalEmployees">0</h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon bg-green"><i class="fa-solid fa-user-check"></i></div>
+                    <div class="stat-details">
+                        <p>Active Staff</p>
+                        <h3 id="activeStaff">0</h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon bg-purple"><i class="fa-solid fa-briefcase"></i></div>
+                    <div class="stat-details">
+                        <p>Departments</p>
+                        <h3 id="totalDepartments">0</h3>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Employee Table Section -->
+            <section class="table-section">
+                <div class="table-header">
+                    <h2>Employee Directory</h2>
+                    <div class="table-filters">
+                        <select id="statusFilter" class="filter-select">
+                            <option value="">All Statuses</option>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                            <option value="On Leave">On Leave</option>
+                        </select>
+                        <button class="btn btn-outline" id="downloadSchemaBtn" style="margin-left: 1rem;">
+                            <i class="fa-solid fa-file-pdf"></i> Download Schema
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Position & Department</th>
+                                <th>Status</th>
+                                <th>Salary</th>
+                                <th>Hire Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeeTableBody">
+                            <!-- Data injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Loading State -->
+                <div id="loadingState" class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Loading records...</p>
+                </div>
+                <!-- Error State -->
+                <div id="errorState" class="error-state hidden">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <p>Failed to connect to database. Please ensure MySQL is running.</p>
+                </div>
+            </section>
+            <!-- Attendance Section -->
+            <section id="attendanceSection" class="table-section hidden">
+                <div class="table-header">
+                    <h2>Daily Attendance</h2>
+                    <div class="table-filters">
+                        <input type="date" id="attendanceDateFilter" class="filter-select">
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Date</th>
+                                <th>Clock In</th>
+                                <th>Clock Out</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="reportsSection" class="table-section hidden">
+                <div class="table-header">
+                    <h2>Reports & Analytics</h2>
+                </div>
+                <div class="reports-grid"
+                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; padding: 1rem 0;">
+                    <div class="report-card stat-card"
+                        style="flex-direction: column; align-items: flex-start; gap: 0.5rem;">
+                        <h3>Department Breakdown</h3>
+                        <div
+                            style="flex: 1; display:flex; flex-direction: column; justify-content: center; width: 100%; margin-top: 1rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span>Engineering</span> <strong>45%</strong>
+                            </div>
+                            <div
+                                style="width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; margin-bottom: 1rem;">
+                                <div style="width: 45%; height: 100%; background: var(--primary); border-radius: 4px;">
+                                </div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span>Human Resources</span> <strong>25%</strong>
+                            </div>
+                            <div
+                                style="width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; margin-bottom: 1rem;">
+                                <div style="width: 25%; height: 100%; background: var(--success); border-radius: 4px;">
+                                </div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span>Marketing</span> <strong>30%</strong>
+                            </div>
+                            <div style="width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px;">
+                                <div style="width: 30%; height: 100%; background: var(--warning); border-radius: 4px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="report-card stat-card"
+                        style="flex-direction: column; align-items: flex-start; gap: 0.5rem;">
+                        <h3>Attendance Trends</h3>
+                        <div
+                            style="width: 100%; height: 200px; display: flex; align-items: flex-end; justify-content: space-around; padding-top: 2rem;">
+                            <div
+                                style="width: 40px; height: 85%; background: var(--success); border-radius: 4px 4px 0 0; position: relative;">
+                                <span
+                                    style="position: absolute; top: -25px; left: 50%; transform: translateX(-50%); font-size: 0.75rem; font-weight: bold;">85%</span><span
+                                    style="position: absolute; bottom: -25px; left: 50%; transform: translateX(-50%); font-size: 0.75rem; color: var(--secondary); white-space: nowrap;">On-Time</span>
+                            </div>
+                            <div
+                                style="width: 40px; height: 30%; background: var(--warning); border-radius: 4px 4px 0 0; position: relative;">
+                                <span
+                                    style="position: absolute; top: -25px; left: 50%; transform: translateX(-50%); font-size: 0.75rem; font-weight: bold;">10%</span><span
+                                    style="position: absolute; bottom: -25px; left: 50%; transform: translateX(-50%); font-size: 0.75rem; color: var(--secondary); white-space: nowrap;">Late</span>
+                            </div>
+                            <div
+                                style="width: 40px; height: 15%; background: var(--danger); border-radius: 4px 4px 0 0; position: relative;">
+                                <span
+                                    style="position: absolute; top: -25px; left: 50%; transform: translateX(-50%); font-size: 0.75rem; font-weight: bold;">5%</span><span
+                                    style="position: absolute; bottom: -25px; left: 50%; transform: translateX(-50%); font-size: 0.75rem; color: var(--secondary); white-space: nowrap;">Absent</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="report-card stat-card"
+                        style="grid-column: span 2; display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                        <div>
+                            <p style="color: var(--secondary); font-size: 0.875rem; font-weight: 500;">Total Estimated
+                                Payroll (Monthly)</p>
+                            <h2 style="font-size: 2rem; color: var(--primary); margin-top: 0.5rem;">$124,500.00</h2>
+                        </div>
+                        <button class="btn btn-primary"><i class="fa-solid fa-download"></i> Export Data</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Employee Modal -->
+    <div class="modal-overlay" id="employeeModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add New Employee</h3>
+                <button class="close-btn" id="closeModalBtn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="employeeForm">
+                <input type="hidden" id="employeeId">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" required placeholder="e.g. Jane Doe">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="position">Position</label>
+                            <input type="text" id="position" required placeholder="e.g. Software Engineer">
+                        </div>
+                        <div class="form-group">
+                            <label for="department">Department</label>
+                            <input type="text" id="department" required placeholder="e.g. Engineering">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="salary">Salary ($)</label>
+                            <input type="number" id="salary" required min="0" step="1000" placeholder="e.g. 75000">
+                        </div>
+                        <div class="form-group">
+                            <label for="hire_date">Hire Date</label>
+                            <input type="date" id="hire_date" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="status">Status</label>
+                        <select id="status" required>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                            <option value="On Leave">On Leave</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveBtn">Save Employee</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h3>Confirm Deletion</h3>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to remove <strong id="deleteEmpName"></strong>? This action cannot be undone.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" id="cancelDeleteBtn">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toastMessage">Success!</span>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>
