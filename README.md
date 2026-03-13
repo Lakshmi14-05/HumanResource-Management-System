@@ -1,8 +1,12 @@
-# HR Management System
+## HR Management System
 
 ## What is this project?
 
 This is a **Human Resource (HR) Management System** - a web application that helps companies keep track of their employees and HR information. Think of it as a digital filing cabinet where you can store, view, and manage employee data all in one place.
+
+## login the webbsite:
+-- username: admin
+--password:admin
 
 ## Who is this for?
 
@@ -57,6 +61,8 @@ Before you can run this project, make sure you have:
 
 3. **A text editor** - To view/edit the code
    - VS Code is recommended: https://code.visualstudio.com/
+
+
 
 ## How to set up the project (Step by Step)
 
@@ -134,13 +140,19 @@ Once you understand this project, try:
 - Adding a "salary" field for employees
 - Creating a login system
 - Adding search functionality
-- Building a report generation feature
+- Building a report generation featurenode
 
-## Need Help?
+## to run this website commandsin terminal
 
-- Check the comments in the code files
-- Look at the error messages in the terminal
-- Search Google for specific problems
-- Ask on Stack Overflow
+-1.Open your terminal (PowerShell or Command Prompt).
+2.Navigate to your project directory using this command:
+bash
+cd "C:\Users\admin\Desktop\HR management"
+3.Start the Node.js server using this command:
+bash
+node server.js
+You should see a message saying:
 
-Happy coding! 🚀
+Server is running on http://localhost:3000
+✅ Successfully connected to the SQLite database.
+Once you see that, you can open your web browser and go to http://localhost:3000 to view your application!
